@@ -1,6 +1,6 @@
 {
   "Version": 1,
-  "Hash": "+SpSLaiwAFamTvtS6fMqbFRZvXEkWJDxJ7LlAhDcvos=",
+  "Hash": "s1S1fsT4HVtW7Q71yWH7ynJ8I7E3HrIgFPVQ7cwySeM=",
   "Source": "CatchCornerStats.Web",
   "BasePath": "_content/CatchCornerStats.Web",
   "Mode": "Default",
@@ -136,8 +136,8 @@
       "RelatedAsset": "",
       "AssetTraitName": "",
       "AssetTraitValue": "",
-      "Fingerprint": "i0wgf8gqxs",
-      "Integrity": "7upJeNZWJKWqtfV91kMfZ+gjzYvK5x9s0k86FxX04bc=",
+      "Fingerprint": "6v51aanj68",
+      "Integrity": "8rX6kTfVqIIIUolqU3Inoi9z/wNZDuFODl230qdHUbk=",
       "CopyToOutputDirectory": "Never",
       "CopyToPublishDirectory": "PreserveNewest",
       "OriginalItemSpec": "wwwroot\\js\\config.js"
@@ -1794,7 +1794,7 @@
       ]
     },
     {
-      "Route": "js/config.i0wgf8gqxs.js",
+      "Route": "js/config.6v51aanj68.js",
       "AssetFile": "C:\\Users\\lania\\Desktop\\Proyectos\\CatchCornerStats\\CatchCornerStats.Web\\wwwroot\\js\\config.js",
       "Selectors": [],
       "ResponseHeaders": [
@@ -1804,7 +1804,7 @@
         },
         {
           "Name": "Content-Length",
-          "Value": "3395"
+          "Value": "3592"
         },
         {
           "Name": "Content-Type",
@@ -1812,11 +1812,11 @@
         },
         {
           "Name": "ETag",
-          "Value": "\"7upJeNZWJKWqtfV91kMfZ+gjzYvK5x9s0k86FxX04bc=\""
+          "Value": "\"8rX6kTfVqIIIUolqU3Inoi9z/wNZDuFODl230qdHUbk=\""
         },
         {
           "Name": "Last-Modified",
-          "Value": "Sun, 29 Jun 2025 16:33:29 GMT"
+          "Value": "Mon, 08 Sep 2025 17:32:43 GMT"
         },
         {
           "Name": "Cache-Control",
@@ -1826,7 +1826,7 @@
       "EndpointProperties": [
         {
           "Name": "fingerprint",
-          "Value": "i0wgf8gqxs"
+          "Value": "6v51aanj68"
         },
         {
           "Name": "label",
@@ -1834,7 +1834,7 @@
         },
         {
           "Name": "integrity",
-          "Value": "sha256-7upJeNZWJKWqtfV91kMfZ+gjzYvK5x9s0k86FxX04bc="
+          "Value": "sha256-8rX6kTfVqIIIUolqU3Inoi9z/wNZDuFODl230qdHUbk="
         }
       ]
     },
@@ -1849,7 +1849,7 @@
         },
         {
           "Name": "Content-Length",
-          "Value": "3395"
+          "Value": "3592"
         },
         {
           "Name": "Content-Type",
@@ -1857,11 +1857,11 @@
         },
         {
           "Name": "ETag",
-          "Value": "\"7upJeNZWJKWqtfV91kMfZ+gjzYvK5x9s0k86FxX04bc=\""
+          "Value": "\"8rX6kTfVqIIIUolqU3Inoi9z/wNZDuFODl230qdHUbk=\""
         },
         {
           "Name": "Last-Modified",
-          "Value": "Sun, 29 Jun 2025 16:33:29 GMT"
+          "Value": "Mon, 08 Sep 2025 17:32:43 GMT"
         },
         {
           "Name": "Cache-Control",
@@ -1871,7 +1871,7 @@
       "EndpointProperties": [
         {
           "Name": "integrity",
-          "Value": "sha256-7upJeNZWJKWqtfV91kMfZ+gjzYvK5x9s0k86FxX04bc="
+          "Value": "sha256-8rX6kTfVqIIIUolqU3Inoi9z/wNZDuFODl230qdHUbk="
         }
       ]
     },

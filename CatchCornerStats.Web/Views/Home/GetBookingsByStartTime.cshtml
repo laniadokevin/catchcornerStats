@@ -250,8 +250,8 @@
                         <!-- Historial de Consultas -->
                         <div class="mt-4">
                             <h6 class="fw-bold mb-2">
-                                <i class="bi bi-clock-history me-2"></i>Historial de Consultas
-                                <button class="btn btn-sm btn-outline-danger ms-2" onclick="clearHistory()" title="Limpiar historial">
+                                <i class="bi bi-clock-history me-2"></i>Query History
+                                <button class="btn btn-sm btn-outline-danger ms-2" onclick="clearHistory()" title="Clear history">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </h6>
@@ -259,8 +259,8 @@
                                 <table class="table table-sm table-bordered align-middle">
                                     <thead class="table-light">
                                         <tr>
-                                            <th>Fecha/Hora</th>
-                                            <th>Filtros</th>
+                                            <th>Date/Time</th>
+                                            <th>Filters</th>
                                             <th>Peak Time</th>
                                             <th>Quietest Time</th>
                                             <th>Total</th>
@@ -704,7 +704,7 @@
             tbody.innerHTML = '';
             
             if (history.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No hay historial</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No history</td></tr>';
                 return;
             }
             

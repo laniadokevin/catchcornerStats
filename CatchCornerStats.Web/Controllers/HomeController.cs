@@ -23,7 +23,6 @@ namespace CatchCornerStats.Web.Controllers
             return View();
         }
 
-        // Stats API Views - Core Analysis Views
         public IActionResult GetAverageLeadTime()
         {
             return View();
@@ -55,6 +54,11 @@ namespace CatchCornerStats.Web.Controllers
         }
 
         public IActionResult GetSportComparison()
+        {
+            return View();
+        }
+
+        public IActionResult FacilityPrices()
         {
             return View();
         }

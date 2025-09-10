@@ -60,17 +60,17 @@
       <EndpointProperties><![CDATA[[{"Name":"fingerprint","Value":"m0sgt9w0hd"},{"Name":"integrity","Value":"sha256-Kg2GSZy5PGzqDpUPRQKE6zoTIYkZMe3yhWrM2KorXzE="},{"Name":"label","Value":"_content/CatchCornerStats.Web/js/app.js"}]]]></EndpointProperties>
       <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"max-age=31536000, immutable"},{"Name":"Content-Length","Value":"6071"},{"Name":"Content-Type","Value":"text/javascript"},{"Name":"ETag","Value":"\u0022Kg2GSZy5PGzqDpUPRQKE6zoTIYkZMe3yhWrM2KorXzE=\u0022"},{"Name":"Last-Modified","Value":"Sun, 29 Jun 2025 05:56:53 GMT"}]]]></ResponseHeaders>
     </StaticWebAssetEndpoint>
-    <StaticWebAssetEndpoint Include="_content/CatchCornerStats.Web/js/config.i0wgf8gqxs.js">
+    <StaticWebAssetEndpoint Include="_content/CatchCornerStats.Web/js/config.6v51aanj68.js">
       <AssetFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\js\config.js'))</AssetFile>
       <Selectors><![CDATA[[]]]></Selectors>
-      <EndpointProperties><![CDATA[[{"Name":"fingerprint","Value":"i0wgf8gqxs"},{"Name":"integrity","Value":"sha256-7upJeNZWJKWqtfV91kMfZ\u002BgjzYvK5x9s0k86FxX04bc="},{"Name":"label","Value":"_content/CatchCornerStats.Web/js/config.js"}]]]></EndpointProperties>
-      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"max-age=31536000, immutable"},{"Name":"Content-Length","Value":"3395"},{"Name":"Content-Type","Value":"text/javascript"},{"Name":"ETag","Value":"\u00227upJeNZWJKWqtfV91kMfZ\u002BgjzYvK5x9s0k86FxX04bc=\u0022"},{"Name":"Last-Modified","Value":"Sun, 29 Jun 2025 16:33:29 GMT"}]]]></ResponseHeaders>
+      <EndpointProperties><![CDATA[[{"Name":"fingerprint","Value":"6v51aanj68"},{"Name":"integrity","Value":"sha256-8rX6kTfVqIIIUolqU3Inoi9z/wNZDuFODl230qdHUbk="},{"Name":"label","Value":"_content/CatchCornerStats.Web/js/config.js"}]]]></EndpointProperties>
+      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"max-age=31536000, immutable"},{"Name":"Content-Length","Value":"3592"},{"Name":"Content-Type","Value":"text/javascript"},{"Name":"ETag","Value":"\u00228rX6kTfVqIIIUolqU3Inoi9z/wNZDuFODl230qdHUbk=\u0022"},{"Name":"Last-Modified","Value":"Mon, 08 Sep 2025 17:32:43 GMT"}]]]></ResponseHeaders>
     </StaticWebAssetEndpoint>
     <StaticWebAssetEndpoint Include="_content/CatchCornerStats.Web/js/config.js">
       <AssetFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\js\config.js'))</AssetFile>
       <Selectors><![CDATA[[]]]></Selectors>
-      <EndpointProperties><![CDATA[[{"Name":"integrity","Value":"sha256-7upJeNZWJKWqtfV91kMfZ\u002BgjzYvK5x9s0k86FxX04bc="}]]]></EndpointProperties>
-      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"no-cache"},{"Name":"Content-Length","Value":"3395"},{"Name":"Content-Type","Value":"text/javascript"},{"Name":"ETag","Value":"\u00227upJeNZWJKWqtfV91kMfZ\u002BgjzYvK5x9s0k86FxX04bc=\u0022"},{"Name":"Last-Modified","Value":"Sun, 29 Jun 2025 16:33:29 GMT"}]]]></ResponseHeaders>
+      <EndpointProperties><![CDATA[[{"Name":"integrity","Value":"sha256-8rX6kTfVqIIIUolqU3Inoi9z/wNZDuFODl230qdHUbk="}]]]></EndpointProperties>
+      <ResponseHeaders><![CDATA[[{"Name":"Accept-Ranges","Value":"bytes"},{"Name":"Cache-Control","Value":"no-cache"},{"Name":"Content-Length","Value":"3592"},{"Name":"Content-Type","Value":"text/javascript"},{"Name":"ETag","Value":"\u00228rX6kTfVqIIIUolqU3Inoi9z/wNZDuFODl230qdHUbk=\u0022"},{"Name":"Last-Modified","Value":"Mon, 08 Sep 2025 17:32:43 GMT"}]]]></ResponseHeaders>
     </StaticWebAssetEndpoint>
     <StaticWebAssetEndpoint Include="_content/CatchCornerStats.Web/js/filter-cache.js">
       <AssetFile>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\staticwebassets\js\filter-cache.js'))</AssetFile>

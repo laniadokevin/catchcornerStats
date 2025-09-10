@@ -1,4 +1,5 @@
 ﻿using CatchCornerStats.Core.Entities;
+using CatchCornerStats.Core.Results;
 
 namespace CatchCornerStats.Core.Interfaces
 {
@@ -6,5 +7,6 @@ namespace CatchCornerStats.Core.Interfaces
     {
         Task<IEnumerable<Listing>> GetAllAsync();
         Task<Listing?> GetByFacilityIdAsync(int facilityId);
+        Task<IEnumerable<FacilityPriceRangeDto>> GetFacilityPriceRangesAsync(int facilityId);
     }
 }

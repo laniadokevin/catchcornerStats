@@ -1,0 +1,386 @@
+@{
+    ViewData["Title"] = "Facility Prices";
+}
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-2">
+                <a href="/" class="btn btn-outline-secondary btn-sm me-2" title="Back to Home">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <div>
+                    <h1 class="h2 mb-1 fw-bold text-success">
+                        <i class="bi bi-cash-coin me-2"></i>Facility Prices
+                    </h1>
+                    <p class="text-muted mb-0">Explore listing prices per facility with quick filters.</p>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary" onclick="loadData()">
+                    <i class="bi bi-arrow-clockwise me-2"></i>Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-funnel me-2"></i>Filters
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 mb-2">
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Facilities</label>
+                            <div class="dropdown w-100">
+                                <button class="btn btn-outline-secondary w-100 text-start dropdown-toggle" type="button" id="facilitiesDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span id="facilitiesDropdownLabel">All Facilities</span>
+                                </button>
+                                <div class="dropdown-menu w-100 p-2" aria-labelledby="facilitiesDropdown" style="max-height: 300px; overflow-y: auto;">
+                                    <input type="text" class="form-control mb-2" placeholder="Search..." oninput="if(SharedFilters && SharedFilters.isInitialized) simpleFilterDropdown({containerId:'facilitiesOptions',type:'facilities',labelId:'facilitiesDropdownLabel',defaultLabel:'All Facilities'})">
+                                    <div id="facilitiesOptions"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Sports</label>
+                            <div class="dropdown w-100">
+                                <button class="btn btn-outline-secondary w-100 text-start dropdown-toggle" type="button" id="sportsDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span id="sportsDropdownLabel">All Sports</span>
+                                </button>
+                                <div class="dropdown-menu w-100 p-2" aria-labelledby="sportsDropdown" style="max-height: 300px; overflow-y: auto;">
+                                    <input type="text" class="form-control mb-2" placeholder="Search..." oninput="if(SharedFilters && SharedFilters.isInitialized) simpleFilterDropdown({containerId:'sportsOptions',type:'sports',labelId:'sportsDropdownLabel',defaultLabel:'All Sports'})">
+                                    <div id="sportsOptions"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Created Date (From)</label>
+                            <input type="date" class="form-control" id="createdDateFrom">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Created Date (To)</label>
+                            <input type="date" class="form-control" id="createdDateTo">
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary px-4" onclick="applyFilters()">
+                            <i class="bi bi-funnel me-2"></i>Apply Filters
+                        </button>
+                        <button class="btn btn-outline-secondary px-4" onclick="clearFilters()">
+                            <i class="bi bi-x-circle me-2"></i>Clear Filters
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-table me-2"></i>Listings and Prices
+                    </h5>
+                    <div class="text-muted small">Last updated: <span id="lastUpdated">Never</span></div>
+                </div>
+                <div class="card-body">
+                    <div id="loading" class="text-center d-none py-5">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-3">Loading data...</p>
+                    </div>
+
+                    <div id="error" class="alert alert-danger d-none" role="alert">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <span id="errorText">An error occurred</span>
+                    </div>
+
+                    <div id="data" class="d-none">
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <div class="card bg-success text-white">
+                                    <div class="card-body text-center">
+                                        <h3 class="mb-0" id="avgPrice">-</h3>
+                                        <p class="mb-0">Average Price (with tax)</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-primary text-white">
+                                    <div class="card-body text-center">
+                                        <h3 class="mb-0" id="minPrice">-</h3>
+                                        <p class="mb-0">Min Price</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-warning text-white">
+                                    <div class="card-body text-center">
+                                        <h3 class="mb-0" id="maxPrice">-</h3>
+                                        <p class="mb-0">Max Price</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="chart-container" style="height: 350px;">
+                                            <canvas id="pricesChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Facility</th>
+                                        <th>Sport</th>
+                                        <th>Date</th>
+                                        <th>Start</th>
+                                        <th>End</th>
+                                        <th>Price/h (w/o tax)</th>
+                                        <th>Price/h (with tax)</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resultsTable"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="mt-4">
+                            <h6 class="fw-bold mb-2"><i class="bi bi-calendar-range me-2"></i>Consolidated Price Ranges (by Facility)</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Facility</th>
+                                            <th>Resource</th>
+                                            <th>Sport</th>
+                                            <th>Time Range</th>
+                                            <th>Days</th>
+                                            <th>Price/h (w/o tax)</th>
+                                            <th>Since</th>
+                                            <th>Until</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rangesTable"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let chart = null;
+        let filtersReady = false;
+
+        async function initializeView() {
+            try {
+                if (typeof initializeSharedFilters !== 'function') {
+                    return;
+                }
+                await initializeSharedFilters();
+                if (typeof initializeFilterUI === 'function') {
+                    initializeFilterUI();
+                }
+                filtersReady = true;
+                await loadData();
+                addFilterChangeListener(() => loadData());
+            } catch (error) {
+                showError(API_UTILS.handleApiError(error, 'initializeView'));
+            }
+        }
+
+        function buildParams() {
+            const params = buildApiParameters();
+            return params;
+        }
+
+        function clearFilters() {
+            document.getElementById('facilitiesDropdownLabel').textContent = 'All Facilities';
+            document.getElementById('sportsDropdownLabel').textContent = 'All Sports';
+            document.getElementById('createdDateFrom').value = '';
+            document.getElementById('createdDateTo').value = '';
+            loadData();
+        }
+
+        function applyFilters() { loadData(); }
+
+        async function loadData() {
+            if (!filtersReady) return;
+            showLoading();
+            hideError();
+            try {
+                const allListingsEndpoint = CatchCornerStatsConfig.api.listings.all;
+                const params = buildParams();
+                const data = await API_UTILS.fetchApi(allListingsEndpoint, { params });
+
+                // If we have a single facility selected, load consolidated ranges
+                const facilityId = getSelectedFacilityId();
+                let ranges = [];
+                if (facilityId) {
+                    const endpoint = CatchCornerStatsConfig.api.listings.facilityPriceRanges(facilityId);
+                    ranges = await API_UTILS.fetchApi(endpoint);
+                }
+
+                render(data, ranges);
+            } catch (error) {
+                showError(API_UTILS.handleApiError(error, 'loadData'));
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function getSelectedFacilityId() {
+            if (typeof SharedFilters === 'undefined' || !SharedFilters?.selected) return null;
+            // SharedFilters.selected.facilities can be array of names; if facility mapping id->name exists, prefer id
+            if (SharedFilters?.selectedFacilitiesIds && SharedFilters.selectedFacilitiesIds.length === 1) {
+                return SharedFilters.selectedFacilitiesIds[0];
+            }
+            // fallback: parse from label if it contains an id like "Name (ID: 766)" - optional
+            return null;
+        }
+
+        function render(listings, ranges) {
+            if (!Array.isArray(listings) || listings.length === 0) {
+                showError('No data available for the selected filters');
+                return;
+            }
+
+            const numericPrices = listings
+                .map(x => x.pricePerHourWithTax ?? x.pricePerHourWithoutTax)
+                .filter(x => typeof x === 'number');
+
+            const avg = numericPrices.length ? (numericPrices.reduce((a,b)=>a+b,0) / numericPrices.length) : 0;
+            const min = numericPrices.length ? Math.min(...numericPrices) : 0;
+            const max = numericPrices.length ? Math.max(...numericPrices) : 0;
+
+            document.getElementById('avgPrice').textContent = formatCurrency(avg);
+            document.getElementById('minPrice').textContent = formatCurrency(min);
+            document.getElementById('maxPrice').textContent = formatCurrency(max);
+
+            const tbody = document.getElementById('resultsTable');
+            tbody.innerHTML = '';
+
+            listings.slice(0, 500).forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.facility}</td>
+                    <td>${item.sport}</td>
+                    <td>${formatDate(item.happeningDate)}</td>
+                    <td>${formatTime(item.startTime)}</td>
+                    <td>${formatTime(item.endTime)}</td>
+                    <td>${formatCurrency(item.pricePerHourWithoutTax)}</td>
+                    <td>${formatCurrency(item.pricePerHourWithTax)}</td>
+                    <td>${item.status}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const grouped = aggregateByFacility(listings);
+            renderChart(grouped);
+
+            // Render ranges
+            const tbody2 = document.getElementById('rangesTable');
+            tbody2.innerHTML = '';
+            (ranges || []).forEach(r => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${r.facility}</td>
+                    <td>${r.resource}</td>
+                    <td>${r.sport}</td>
+                    <td>${r.timeRange}</td>
+                    <td>${r.days}</td>
+                    <td>${formatCurrency(r.pricePerHourWithoutTax)}</td>
+                    <td>${r.since}</td>
+                    <td>${r.until}</td>
+                `;
+                tbody2.appendChild(tr);
+            });
+
+            document.getElementById('data').classList.remove('d-none');
+            document.getElementById('lastUpdated').textContent = new Date().toLocaleString();
+        }
+
+        function aggregateByFacility(listings) {
+            const map = new Map();
+            listings.forEach(l => {
+                const key = l.facility || 'Unknown';
+                const price = (l.pricePerHourWithTax ?? l.pricePerHourWithoutTax) || 0;
+                if (!map.has(key)) map.set(key, { count: 0, sum: 0 });
+                const agg = map.get(key);
+                agg.count += 1;
+                agg.sum += price;
+            });
+            return Array.from(map.entries()).map(([facility, agg]) => ({
+                facility,
+                avg: agg.count ? agg.sum / agg.count : 0
+            })).sort((a,b) => b.avg - a.avg).slice(0, 15);
+        }
+
+        function renderChart(items) {
+            const ctx = document.getElementById('pricesChart');
+            if (!ctx) return;
+            if (chart) chart.destroy();
+            chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: items.map(i => i.facility),
+                    datasets: [{
+                        label: 'Avg Price (with/without tax)',
+                        data: items.map(i => i.avg),
+                        backgroundColor: '#198754',
+                        borderColor: '#198754'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        function showLoading() {
+            document.getElementById('loading').classList.remove('d-none');
+            document.getElementById('data').classList.add('d-none');
+            document.getElementById('error').classList.add('d-none');
+        }
+        function hideLoading() { document.getElementById('loading').classList.add('d-none'); }
+        function showError(message) {
+            document.getElementById('errorText').textContent = message;
+            document.getElementById('error').classList.remove('d-none');
+            document.getElementById('data').classList.add('d-none');
+        }
+        function hideError() { document.getElementById('error').classList.add('d-none'); }
+
+        function formatCurrency(value) {
+            if (value === null || value === undefined || isNaN(value)) return '-';
+            return new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(value);
+        }
+        function formatDate(iso) { try { return new Date(iso).toLocaleDateString(); } catch { return '-'; } }
+        function formatTime(ts) { return ts ? ts.toString().substring(0,5) : '-'; }
+
+        document.addEventListener('DOMContentLoaded', initializeView);
+        if (document.readyState !== 'loading') { initializeView(); }
+    </script>
+} 

@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
@@ -24,7 +23,6 @@ builder.Services.AddScoped<IOrganizationRepository, OrganizationRepository>();
 
 builder.Services.AddSwaggerGen();
 
-// Configure CORS to allow requests from the Web project
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
@@ -57,7 +55,6 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-// Enable CORS - must be called before UseRouting
 app.UseCors();
 
 app.UseHttpsRedirection();

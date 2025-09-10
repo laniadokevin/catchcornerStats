@@ -14,6 +14,11 @@ const CatchCornerStatsConfig = {
             monthlyReport: '/Stats/GetMonthlyReport',
             sportComparison: '/Stats/GetSportComparison'
         },
+        listings: {
+            all: '/Listing',
+            byFacilityId: (id) => `/Listing/${id}`,
+            facilityPriceRanges: (id) => `/Listing/facility-price-ranges/${id}`
+        },
         filters: {
             sports: '/Stats/GetSports',
             cities: '/Stats/GetCities',

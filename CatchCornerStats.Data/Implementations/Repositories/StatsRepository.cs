@@ -5,9 +5,7 @@ using Microsoft.Data.SqlClient;
 
 namespace CatchCornerStats.Data.Repositories
 {
-    /// <summary>
-    /// Optimized version of StatsRepository with improved query performance
-    /// </summary>
+
     public class StatsRepository : IStatsRepository
     {
         private readonly AppDbContext _context;
@@ -21,7 +19,6 @@ namespace CatchCornerStats.Data.Repositories
         {
             var query = BuildBaseQuery(sports, cities, rinkSizes, facilities);
 
-            // OPTIMIZATION: Calculate average directly in SQL
             var result = await query
                 .Where(x => x.CreatedDateUtc != null)
                 .Select(x => EF.Functions.DateDiffDay(x.CreatedDateUtc, x.HappeningDate))
@@ -35,14 +32,13 @@ namespace CatchCornerStats.Data.Repositories
             var query = BuildBaseQuery(sports, cities, rinkSizes, facilities);
             ApplyDateFilters(ref query, createdDateFrom, createdDateTo, happeningDateFrom, happeningDateTo);
 
-            // OPTIMIZATION: Aggregation in SQL instead of memory
             var breakdown = await query
                 .Where(x => x.CreatedDateUtc != null)
                 .Select(x => new
                 {
                     LeadTimeDays = EF.Functions.DateDiffDay(x.CreatedDateUtc, x.HappeningDate)
                 })
-                .GroupBy(x => x.LeadTimeDays <= 30 ? x.LeadTimeDays.ToString() : "+30")
+                .GroupBy(x => x.LeadTimeDays <= 7 ? x.LeadTimeDays.ToString() : "+7")
                 .Select(g => new
                 {
                     DaysInAdvance = g.Key,
@@ -64,7 +60,6 @@ namespace CatchCornerStats.Data.Repositories
 
         public async Task<Dictionary<string, double>> GetBookingsByDayAsync(string? sport, string? city, string? rinkSize, string? facility, int? month, DateTime? createdDateFrom, DateTime? createdDateTo, DateTime? happeningDateFrom, DateTime? happeningDateTo)
         {
-            // Force month filter: if not specified, use current month
             if (!month.HasValue)
             {
                 month = DateTime.UtcNow.Month;
@@ -96,7 +91,6 @@ namespace CatchCornerStats.Data.Repositories
             if (!string.IsNullOrEmpty(facility))
                 query = query.Where(x => x.Facility == facility);
 
-            // Date filters
             if (createdDateFrom.HasValue)
                 query = query.Where(x => x.CreatedDateUtc >= createdDateFrom.Value);
             if (createdDateTo.HasValue)
@@ -106,7 +100,6 @@ namespace CatchCornerStats.Data.Repositories
             if (happeningDateTo.HasValue)
                 query = query.Where(x => x.HappeningDate <= happeningDateTo.Value);
 
-            // Bring data to memory and remove duplicates by BookingNumber
             var bookings = await query
                 .GroupBy(x => x.BookingNumber)
                 .Select(g => g.First())
@@ -134,14 +127,12 @@ namespace CatchCornerStats.Data.Repositories
             var query = BuildBaseQuery(sports, cities, rinkSizes, facilities);
             ApplyDateFilters(ref query, createdDateFrom, createdDateTo, happeningDateFrom, happeningDateTo);
 
-            // Apply additional filters if specified
             if (month.HasValue)
                 query = query.Where(x => x.HappeningDate.Month == month.Value);
             
             if (dayOfWeek.HasValue)
                 query = query.Where(x => (int)x.HappeningDate.DayOfWeek == dayOfWeek.Value);
 
-            // OPTIMIZATION: Group directly by start hour
             var grouped = await query
                 .GroupBy(x => x.StartTime.Value.Hours)
                 .Select(g => new
@@ -167,7 +158,6 @@ namespace CatchCornerStats.Data.Repositories
 
         public async Task<BookingDurationBreakdownResult> GetBookingDurationBreakdownAsync(List<string>? sports, List<string>? cities, List<string>? rinkSizes, List<string>? facilities, DateTime? createdDateFrom, DateTime? createdDateTo, DateTime? happeningDateFrom, DateTime? happeningDateTo)
         {
-            // Use BuildBaseQuery to filter by rinkSizes (JOIN with Arena)
             var query = BuildBaseQuery(sports, null, rinkSizes, facilities);
             if (createdDateFrom.HasValue)
                 query = query.Where(x => x.CreatedDateUtc >= createdDateFrom.Value);
@@ -178,7 +168,6 @@ namespace CatchCornerStats.Data.Repositories
             if (happeningDateTo.HasValue)
                 query = query.Where(x => x.HappeningDate <= happeningDateTo.Value);
 
-            // Bring only unique BookingNumber, StartTime and EndTime
             var bookings = await query
                        .Where(x => x.StartTime != null && x.EndTime != null)
                        .Select(x => new { x.BookingNumber, x.StartTime, x.EndTime })
@@ -240,7 +229,6 @@ namespace CatchCornerStats.Data.Repositories
                 .ThenBy(x => x.Month)
                 .ToListAsync();
 
-            // Build dynamic table
             var facilitiesDict = new Dictionary<string, MonthlyReportFacilityDto>();
             var allMonths = new HashSet<string>();
             foreach (var row in monthlyData)
@@ -255,7 +243,6 @@ namespace CatchCornerStats.Data.Repositories
                 facilityDto.MonthlyBookings[monthYear] = row.TotalBookings;
             }
 
-            // Flags
             var flagged = new List<MonthlyReportFlaggedDto>();
             foreach (var facilityDto in facilitiesDict.Values)
             {
@@ -284,7 +271,6 @@ namespace CatchCornerStats.Data.Repositories
                 }
             }
 
-            // Normalize: ensure all months are present in each facility (with 0 if missing)
             var allMonthsOrdered = allMonths.OrderBy(m => m).ToList();
             foreach (var facilityDto in facilitiesDict.Values)
             {
@@ -293,7 +279,6 @@ namespace CatchCornerStats.Data.Repositories
                     if (!facilityDto.MonthlyBookings.ContainsKey(month))
                         facilityDto.MonthlyBookings[month] = 0;
                 }
-                // Sort dictionary by month
                 facilityDto.MonthlyBookings = facilityDto.MonthlyBookings.OrderBy(kv => kv.Key)
                     .ToDictionary(kv => kv.Key, kv => kv.Value);
             }
@@ -324,13 +309,11 @@ namespace CatchCornerStats.Data.Repositories
             if (year.HasValue)
                 query = query.Where(x => x.HappeningDate.Year == year.Value);
 
-            // Get total unique bookings (global, according to filter)
             var totalUniqueBookings = await query
                 .Select(x => x.BookingNumber)
                 .Distinct()
                 .CountAsync();
 
-            // OPTIMIZATION: Single query with ranking by city
             var sportBookings = await query
                 .Where(x => !string.IsNullOrEmpty(x.Sport) && !string.IsNullOrEmpty(x.City))
                 .GroupBy(x => new { x.Sport, x.City })
@@ -345,7 +328,6 @@ namespace CatchCornerStats.Data.Repositories
             if (!sportBookings.Any())
                 return new SportComparisonResponseDto { Results = new List<SportComparisonResult>(), TotalUniqueBookings = 0 };
 
-            // Group by city and calculate rankings and flags by city
             var results = new List<SportComparisonResult>();
             var citiesList = sportBookings.Select(x => x.City).Distinct();
             foreach (var currentCity in citiesList)
@@ -365,20 +347,7 @@ namespace CatchCornerStats.Data.Repositories
                     bool isFlaggedTop6 = false;
                     bool isFlaggedTop8 = false;
                     bool isFlaggedHighBookings = false;
-                    
-                    // FLAGS TEMPORARILY DISABLED - Logic commented until criteria redefined
-                    // if (ranking > 6)
-                    // {
-                    //     var top6MinBookings = citySports.Take(6).Min(x => x.TotalBookings);
-                    //     isFlaggedTop6 = sport.TotalBookings > top6MinBookings;
-                    // }
-                    // if (ranking > 8)
-                    // {
-                    //     var top8MinBookings = citySports.Take(8).Min(x => x.TotalBookings);
-                    //     isFlaggedTop8 = sport.TotalBookings > top8MinBookings;
-                    // }
-                    
-                    // HIGHBOOKINGS FLAG REACTIVATED - Detects sports with significant volume
+               
                     if (ranking >= 9)
                     {
                         // CRITERION 1: Minimum absolute threshold of 60 bookings
@@ -387,7 +356,6 @@ namespace CatchCornerStats.Data.Repositories
                         // CRITERION 2: At least 5% of the most popular sport's bookings
                         //bool meetsRelativeThreshold = sport.TotalBookings >= (maxBookings * 0.05);
                         
-                        // CHOOSE ONE OF THE TWO CRITERIA (uncomment the line you want to use):
                         isFlaggedHighBookings = meetsAbsoluteThreshold;        // Only 60+ bookings
                         // isFlaggedHighBookings = meetsRelativeThreshold;    // Only 5% of maximum
                         // isFlaggedHighBookings = meetsAbsoluteThreshold || meetsRelativeThreshold;  // Both criteria
@@ -415,49 +383,45 @@ namespace CatchCornerStats.Data.Repositories
 
         public async Task<List<string>> GetSportsAsync()
         {
-            // OPTIMIZATION: Use more efficient query with indexes
             return await _context.Arenas
                 .Where(x => !string.IsNullOrEmpty(x.Sport))
                 .Select(x => x.Sport)
                 .Distinct()
                 .OrderBy(x => x)
-                .AsNoTracking() // OPTIMIZATION: No tracking for read-only queries
+                .AsNoTracking()
                 .ToListAsync();
         }
 
         public async Task<List<string>> GetCitiesAsync()
         {
-            // OPTIMIZATION: Use more efficient query with indexes
             return await _context.Arenas
                 .Where(x => !string.IsNullOrEmpty(x.Area))
                 .Select(x => x.Area)
                 .Distinct()
                 .OrderBy(x => x)
-                .AsNoTracking() // OPTIMIZATION: No tracking for read-only queries
+                .AsNoTracking() 
                 .ToListAsync();
         }
 
         public async Task<List<string>> GetRinkSizesAsync()
         {
-            // OPTIMIZATION: Use more efficient query with indexes
             return await _context.Arenas
                 .Where(x => !string.IsNullOrEmpty(x.Size))
                 .Select(x => x.Size)
                 .Distinct()
                 .OrderBy(x => x)
-                .AsNoTracking() // OPTIMIZATION: No tracking for read-only queries
+                .AsNoTracking() 
                 .ToListAsync();
         }
 
         public async Task<List<string>> GetFacilitiesAsync()
         {
-            // OPTIMIZATION: Use more efficient query with indexes
             return await _context.Arenas
                 .Where(x => !string.IsNullOrEmpty(x.Facility))
                 .Select(x => x.Facility)
                 .Distinct()
                 .OrderBy(x => x)
-                .AsNoTracking() // OPTIMIZATION: No tracking for read-only queries
+                .AsNoTracking() 
                 .ToListAsync();
         }
 
@@ -484,7 +448,6 @@ namespace CatchCornerStats.Data.Repositories
 
         public async Task<(double averageLeadTime, int totalBookings)> GetAverageLeadTimeWithCountAsync(List<string>? sports, List<string>? cities, List<string>? rinkSizes, List<string>? facilities, DateTime? createdDateFrom, DateTime? createdDateTo, DateTime? happeningDateFrom, DateTime? happeningDateTo)
         {
-            // Entry log
             Console.WriteLine("=== StatsRepository.GetAverageLeadTimeWithCountAsync START ===");
             Console.WriteLine($"Parameters received:");
             Console.WriteLine($"  sports: [{string.Join(", ", sports ?? new List<string>())}] (null: {sports == null})");
@@ -499,7 +462,6 @@ namespace CatchCornerStats.Data.Repositories
             var query = BuildBaseQuery(sports, cities, rinkSizes, facilities);
             ApplyDateFilters(ref query, createdDateFrom, createdDateTo, happeningDateFrom, happeningDateTo);
 
-            // OPTIMIZATION: Single query for both values
             var result = await query
                 .Where(x => x.CreatedDateUtc != null && x.HappeningDate != null)
                 .Select(x => new
@@ -507,7 +469,7 @@ namespace CatchCornerStats.Data.Repositories
                     LeadTimeDays = EF.Functions.DateDiffDay(x.CreatedDateUtc, x.HappeningDate),
                     x.BookingNumber
                 })
-                .GroupBy(x => 1) // Group everything for aggregation
+                .GroupBy(x => 1) 
                 .Select(g => new
                 {
                     AverageLeadTime = g.Average(x => x.LeadTimeDays),
@@ -528,7 +490,6 @@ namespace CatchCornerStats.Data.Repositories
             List<string>? sports, List<string>? cities, List<string>? rinkSizes, List<string>? facilities, int? month, int? year,
             DateTime? createdDateFrom = null, DateTime? createdDateTo = null, DateTime? happeningDateFrom = null, DateTime? happeningDateTo = null)
         {
-            // Entry log
             Console.WriteLine("=== StatsRepository.GetBookingsByDayReportAsync START ===");
             Console.WriteLine($"Parameters received:");
             Console.WriteLine($"  sports: [{string.Join(", ", sports ?? new List<string>())}] (null: {sports == null})");
@@ -594,7 +555,6 @@ namespace CatchCornerStats.Data.Repositories
                 END
             ";
 
-            // Convert lists to comma-separated strings
             var sportsParam = sports?.Any() == true ? string.Join(",", sports) : null;
             var citiesParam = cities?.Any() == true ? string.Join(",", cities) : null;
             var rinkSizesParam = rinkSizes?.Any() == true ? string.Join(",", rinkSizes) : null;
@@ -614,14 +574,12 @@ namespace CatchCornerStats.Data.Repositories
                 new SqlParameter("@happeningDateTo", (object?)happeningDateTo ?? DBNull.Value)
             };
 
-            // SQL parameters log
             Console.WriteLine("SQL Parameters:");
             foreach (var param in parameters)
             {
                 Console.WriteLine($"  {param.ParameterName}: {param.Value} (Type: {param.Value?.GetType().Name ?? "DBNull"})");
             }
 
-            // Additional log to verify specific values
             Console.WriteLine("Parameter verification:");
             Console.WriteLine($"  sports parameter: [{string.Join(", ", sports ?? new List<string>())}] -> SQL: {sportsParam}");
             Console.WriteLine($"  cities parameter: [{string.Join(", ", cities ?? new List<string>())}] -> SQL: {citiesParam}");
@@ -651,7 +609,6 @@ namespace CatchCornerStats.Data.Repositories
             DateTime? happeningDateFrom,
             DateTime? happeningDateTo)
         {
-            // Build base query with filters
             var query = from b in _context.Bookings
                         join a in _context.Arenas on b.FacilityId equals a.FacilityId
                         select new { b.BookingNumber, b.HappeningDate, a.Sport, a.Area, a.Size, a.Facility, b.CreatedDateUtc };
@@ -673,7 +630,6 @@ namespace CatchCornerStats.Data.Repositories
             if (happeningDateTo.HasValue)
                 query = query.Where(x => x.HappeningDate <= happeningDateTo.Value);
 
-            // Do aggregation directly in SQL for better performance
             var monthlyData = await query
                 .GroupBy(x => new { x.HappeningDate.Year, x.HappeningDate.Month, x.BookingNumber })
                 .Select(g => new
@@ -692,7 +648,6 @@ namespace CatchCornerStats.Data.Repositories
                 .ThenByDescending(x => x.Month)
                 .ToListAsync();
 
-            // Calculate PreviousMonthBookings and PercentageChange
             var result = new List<MonthlyReportGlobalDto>();
             for (int i = 0; i < monthlyData.Count; i++)
             {
@@ -748,7 +703,6 @@ namespace CatchCornerStats.Data.Repositories
                             RinkSize = a.Size
                         };
 
-            // Apply filters only if lists are not null and contain valid elements
             if (sports?.Any(x => !string.IsNullOrWhiteSpace(x)) == true)
                 query = query.Where(x => sports.Contains(x.Sport));
 
@@ -827,20 +781,5 @@ namespace CatchCornerStats.Data.Repositories
 
         #endregion
     }
-
-    /// <summary>
-    /// Helper class for strongly-typed query results
-    /// </summary>
-    public class BookingQueryResult
-    {
-        public int BookingNumber { get; set; }
-        public DateTime CreatedDateUtc { get; set; }
-        public DateTime HappeningDate { get; set; }
-        public TimeSpan? StartTime { get; set; }
-        public TimeSpan? EndTime { get; set; }
-        public string Facility { get; set; } = string.Empty;
-        public string Sport { get; set; } = string.Empty;
-        public string City { get; set; } = string.Empty;
-        public string RinkSize { get; set; } = string.Empty;
-    }
+  
 } 

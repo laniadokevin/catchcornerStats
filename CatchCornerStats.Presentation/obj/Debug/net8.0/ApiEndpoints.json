@@ -88,6 +88,22 @@
     "ReturnTypes": []
   },
   {
+    "ContainingType": "CatchCornerStats.Presentation.Controllers.ListingController",
+    "Method": "GetFacilityPriceRanges",
+    "RelativePath": "api/Listing/facility-price-ranges/{facilityId}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "facilityId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
     "ContainingType": "NeighborhoodController",
     "Method": "GetAll",
     "RelativePath": "api/Neighborhood",

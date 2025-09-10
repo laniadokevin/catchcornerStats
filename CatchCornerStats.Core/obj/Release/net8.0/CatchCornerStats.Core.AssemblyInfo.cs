@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CatchCornerStats.Core")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+adf826e1019dcbfc792d9b67637fe210e278ca68")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a669202ab28fcfcc46f88c4ae983b89a6cb293c1")]
 [assembly: System.Reflection.AssemblyProductAttribute("CatchCornerStats.Core")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CatchCornerStats.Core")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -29,5 +29,12 @@ namespace CatchCornerStats.Presentation.Controllers
 
             return Ok(listing);
         }
+
+        [HttpGet("facility-price-ranges/{facilityId}")]
+        public async Task<IActionResult> GetFacilityPriceRanges(int facilityId)
+        {
+            var data = await _repository.GetFacilityPriceRangesAsync(facilityId);
+            return Ok(data);
+        }
     }
 }

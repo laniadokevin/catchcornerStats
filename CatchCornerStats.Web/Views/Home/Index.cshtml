@@ -82,6 +82,21 @@
         </div>
     </div>
 
+    <!-- Pricing Tools Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3 class="h5 mb-3 text-warning">
+                <i class="bi bi-cash-coin me-2"></i>Pricing Tools
+            </h3>
+        </div>
+        <div class="col-md-12">
+            <a href="/Home/FacilityPrices" class="btn btn-outline-warning w-100 py-4 fs-5 mb-3">
+                <i class="bi bi-cash-coin me-2"></i>Facility Prices
+                <br><small class="text-muted">Visualize and explore listing prices per facility</small>
+            </a>
+        </div>
+    </div>
+    
     <!-- Info Section -->
     <div class="row">
         <div class="col-12">
@@ -123,7 +138,7 @@
         // Precarga global de filtros al entrar al index
         window.catchCornerStatsFiltersLoading = window.catchCornerStatsFiltersLoading || new Promise(async (resolve) => {
             const CACHE_KEY = 'catchCornerStats_filterCache';
-            const CACHE_EXPIRY = 30 * 60 * 1000; // 30 minutos
+            const CACHE_EXPIRY = 30 * 60 * 1000; // 30 minutes
             let cache = null;
             try {
                 const raw = localStorage.getItem(CACHE_KEY);
@@ -145,10 +160,10 @@
                             lastLoadTime: now
                         };
                         localStorage.setItem(CACHE_KEY, JSON.stringify(cacheData));
-                        console.log('[Index] Filtros precargados y cacheados globalmente');
+                        console.log('[Index] Filters preloaded and globally cached');
                     }
                 } catch (e) {
-                    console.warn('[Index] Error precargando filtros:', e);
+                    console.warn('[Index] Error preloading filters:', e);
                 }
             } else {
                 console.log('[Index] Filter cache already valid, not reloading');

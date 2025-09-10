@@ -239,17 +239,17 @@
                         <!-- Historial de Consultas -->
                         <div class="mt-4">
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <h6 class="fw-bold mb-0"><i class="bi bi-clock-history me-2"></i>Historial de Consultas</h6>
+                                <h6 class="fw-bold mb-0"><i class="bi bi-clock-history me-2"></i>Query History</h6>
                                 <button class="btn btn-outline-danger btn-sm" onclick="clearHistory()">
-                                    <i class="bi bi-trash me-1"></i>Limpiar Historial
+                                    <i class="bi bi-trash me-1"></i>Clear History
                                 </button>
                             </div>
                             <div class="table-responsive">
                                 <table class="table table-sm table-bordered">
                                     <thead class="table-light">
                                         <tr>
-                                            <th>Fecha</th>
-                                            <th>Filtros</th>
+                                            <th>Date</th>
+                                            <th>Filters</th>
                                             <th>Total Bookings</th>
                                             <th>Drop Flags</th>
                                         </tr>
@@ -558,7 +558,7 @@
             let history = JSON.parse(localStorage.getItem('monthlyReportHistory') || '[]');
             tbody.innerHTML = '';
             if (history.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No hay historial</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No history</td></tr>';
                 return;
             }
             history.forEach(item => {
@@ -607,8 +607,8 @@
 
         // Botón para limpiar historial
         function clearHistory() {
-            if (confirm('¿Estás seguro de que quieres limpiar todo el historial de consultas?')) {
-                ConfigHelpers?.log('Limpiando historial...');
+            if (confirm('Are you sure you want to clear all query history?')) {
+                ConfigHelpers?.log('Clearing history...');
                 localStorage.removeItem('monthlyReportHistory');
                 renderHistory();
             }

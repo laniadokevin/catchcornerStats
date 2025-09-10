@@ -15,23 +15,18 @@ namespace CatchCornerStats.Presentation.Controllers
         private readonly IStatsRepository _statsRepository;
         private readonly ILogger<StatsController> _logger;
         
-        // Cache en memoria para filtros
         private static readonly Dictionary<string, (List<string> Data, DateTime Expiry)> _filterCache = new();
         private static readonly object _cacheLock = new object();
         private const int CACHE_DURATION_MINUTES = 30;
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="StatsController"/> class.
-        /// </summary>
-        /// <param name="statsRepository">The repository for retrieving statistics data.</param>
-        /// <param name="logger">The logger for performance tracking.</param>
+
         public StatsController(IStatsRepository statsRepository, ILogger<StatsController> logger)
         {
             _statsRepository = statsRepository;
             _logger = logger;
         }
 
-        // Método helper para obtener datos del cache
+
         private List<string> GetCachedFilterData(string cacheKey, Func<Task<List<string>>> dataLoader)
         {
             lock (_cacheLock)
@@ -46,7 +41,7 @@ namespace CatchCornerStats.Presentation.Controllers
             return null;
         }
 
-        // Método helper para guardar datos en cache
+
         private void SetCachedFilterData(string cacheKey, List<string> data)
         {
             lock (_cacheLock)
@@ -322,14 +317,12 @@ namespace CatchCornerStats.Presentation.Controllers
             }
         }
 
-        // --- Filtros dinámicos para selects ---
         [HttpGet("GetSports")]
         public async Task<IActionResult> GetSports()
         {
             var stopwatch = Stopwatch.StartNew();
             try
             {
-                // Intentar obtener del cache primero
                 var cachedData = GetCachedFilterData("sports", () => _statsRepository.GetSportsAsync());
                 if (cachedData != null)
                 {
@@ -338,10 +331,8 @@ namespace CatchCornerStats.Presentation.Controllers
                     return Ok(cachedData.Select(x => new { value = x }));
                 }
 
-                // Si no está en cache, cargar desde la base de datos
                 var result = await _statsRepository.GetSportsAsync();
                 
-                // Guardar en cache
                 SetCachedFilterData("sports", result);
                 
                 stopwatch.Stop();
@@ -362,7 +353,6 @@ namespace CatchCornerStats.Presentation.Controllers
             var stopwatch = Stopwatch.StartNew();
             try
             {
-                // Intentar obtener del cache primero
                 var cachedData = GetCachedFilterData("cities", () => _statsRepository.GetCitiesAsync());
                 if (cachedData != null)
                 {
@@ -371,10 +361,8 @@ namespace CatchCornerStats.Presentation.Controllers
                     return Ok(cachedData.Select(x => new { value = x }));
                 }
 
-                // Si no está en cache, cargar desde la base de datos
                 var result = await _statsRepository.GetCitiesAsync();
                 
-                // Guardar en cache
                 SetCachedFilterData("cities", result);
                 
                 stopwatch.Stop();
@@ -395,7 +383,6 @@ namespace CatchCornerStats.Presentation.Controllers
             var stopwatch = Stopwatch.StartNew();
             try
             {
-                // Intentar obtener del cache primero
                 var cachedData = GetCachedFilterData("rinkSizes", () => _statsRepository.GetRinkSizesAsync());
                 if (cachedData != null)
                 {
@@ -404,10 +391,8 @@ namespace CatchCornerStats.Presentation.Controllers
                     return Ok(cachedData.Select(x => new { value = x }));
                 }
 
-                // Si no está en cache, cargar desde la base de datos
                 var result = await _statsRepository.GetRinkSizesAsync();
                 
-                // Guardar en cache
                 SetCachedFilterData("rinkSizes", result);
                 
                 stopwatch.Stop();
@@ -428,7 +413,6 @@ namespace CatchCornerStats.Presentation.Controllers
             var stopwatch = Stopwatch.StartNew();
             try
             {
-                // Intentar obtener del cache primero
                 var cachedData = GetCachedFilterData("facilities", () => _statsRepository.GetFacilitiesAsync());
                 if (cachedData != null)
                 {
@@ -437,10 +421,8 @@ namespace CatchCornerStats.Presentation.Controllers
                     return Ok(cachedData.Select(x => new { value = x }));
                 }
 
-                // Si no está en cache, cargar desde la base de datos
                 var result = await _statsRepository.GetFacilitiesAsync();
                 
-                // Guardar en cache
                 SetCachedFilterData("facilities", result);
                 
                 stopwatch.Stop();
@@ -464,7 +446,6 @@ namespace CatchCornerStats.Presentation.Controllers
             var stopwatch = Stopwatch.StartNew();
             try
             {
-                // Intentar obtener del cache primero
                 var cachedSports = GetCachedFilterData("sports", () => _statsRepository.GetSportsAsync());
                 var cachedCities = GetCachedFilterData("cities", () => _statsRepository.GetCitiesAsync());
                 var cachedRinkSizes = GetCachedFilterData("rinkSizes", () => _statsRepository.GetRinkSizesAsync());
@@ -483,13 +464,11 @@ namespace CatchCornerStats.Presentation.Controllers
                     });
                 }
 
-                // Si no están en cache, cargar desde la base de datos SECUENCIALMENTE para evitar problemas de concurrencia
                 var sports = await _statsRepository.GetSportsAsync();
                 var cities = await _statsRepository.GetCitiesAsync();
                 var rinkSizes = await _statsRepository.GetRinkSizesAsync();
                 var facilities = await _statsRepository.GetFacilitiesAsync();
 
-                // Guardar en cache
                 SetCachedFilterData("sports", sports);
                 SetCachedFilterData("cities", cities);
                 SetCachedFilterData("rinkSizes", rinkSizes);
